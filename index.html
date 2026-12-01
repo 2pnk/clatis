@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff8fb">
+  <meta name="description" content="Tâm Nhi — a growing digital library of remarkable people, kind hearts, meaningful lives, and ideas worth passing on.">
+  <title>Tâm Nhi · A Library of Amazing People</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg:#fff9fb; --surface:#ffffff; --surface-2:#fff0f5; --surface-3:#fce5ee;
+      --text:#302330; --muted:#887483; --line:#f0dce6; --accent:#d94f8c;
+      --accent-2:#a92f68; --accent-soft:#fbe5ef; --good:#3d866a; --warn:#9a6634;
+      --shadow:0 18px 48px rgba(92,39,65,.09); --shadow-sm:0 7px 22px rgba(92,39,65,.06);
+      --radius:22px; --radius-sm:15px; --header-h:78px;
+      --sans:"DM Sans","Be Vietnam Pro",system-ui,sans-serif;
+      --viet:"Be Vietnam Pro","DM Sans",system-ui,sans-serif;
+    }
+    html[data-theme="dark"] {
+      color-scheme:dark;
+      --bg:#202126; --surface:#2a2c32; --surface-2:#33353c; --surface-3:#40434a;
+      --text:#f5eee7; --muted:#c4b9af; --line:#4b4e56; --accent:#ff9850;
+      --accent-2:#ffb273; --accent-soft:#403128; --good:#8fc6a8; --warn:#efb36c;
+      --shadow:0 18px 48px rgba(0,0,0,.25); --shadow-sm:0 7px 22px rgba(0,0,0,.18);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 18px);-webkit-text-size-adjust:100%}
+    body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.65 var(--viet);transition:background .35s,color .35s;overflow-x:hidden}
+    body.is-locked{overflow:hidden}
+    button,input{font:inherit;color:inherit}
+    button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 70%,white);outline-offset:3px}
+    ::selection{background:var(--accent-soft);color:var(--text)}
+    .shell{width:min(1160px,calc(100% - 44px));margin-inline:auto}
+    .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2)}
+    .muted{color:var(--muted)}
+    .serif{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.035em}
+    .top-progress{position:fixed;z-index:100;inset:0 auto auto 0;height:3px;width:0;background:var(--accent);transition:width .12s linear}
+    .site-header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 87%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    .header-inner{min-height:var(--header-h);display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:inline-flex;align-items:center;gap:10px;font:800 22px/1 var(--sans);letter-spacing:-.05em;white-space:nowrap}
+    .brand-mark{width:31px;height:31px;display:grid;place-items:center;background:var(--accent);color:white;border-radius:11px 11px 11px 4px;transform:rotate(-5deg);box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 25%,transparent)}
+    .brand-mark svg{width:18px;height:18px;transform:rotate(5deg)}
+    .header-actions{display:flex;align-items:center;gap:8px}
+    .btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;font-weight:700;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+    .btn:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:var(--shadow-sm)}
+    .btn:active{transform:scale(.97)}
+    .emoji-icon{display:inline-block;transform-origin:50% 65%;}
+    #headerSurprise .emoji-icon,#heroSurprise .emoji-icon{animation:dieWiggle 4.8s ease-in-out infinite;}
+    .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .btn-primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+    .btn-quiet{background:transparent}
+    .btn-square{width:42px;padding:0}
+    .btn svg{width:16px;height:16px;flex:none}
+    .header-label{display:inline}
+    .hero{position:relative;padding:68px 0 40px;overflow:hidden}
+    .hero:before,.hero:after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;filter:blur(2px)}
+    .hero:before{width:410px;height:410px;right:-140px;top:-170px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 16%,transparent),transparent 68%)}
+    .hero:after{width:300px;height:300px;left:-170px;bottom:-150px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 12%,transparent),transparent 68%)}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(330px,.96fr);gap:48px;align-items:center}
+    .hero h1{font:800 clamp(42px,6.5vw,76px)/1.02 var(--sans);letter-spacing:-.075em;max-width:760px;margin:14px 0 18px}
+    .hero h1 em{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:var(--accent-2);letter-spacing:-.06em}
+    .hero-copy{max-width:570px;color:var(--muted);font-size:16px;line-height:1.8;margin:0}
+    .hero-cta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+    .collection-note{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:12px;color:var(--muted)}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 14%,transparent)}
+    .feature-stack{display:grid;gap:12px;position:relative}
+    .feature-card{position:relative;overflow:hidden;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);transition:transform .35s}
+    .feature-card:hover{transform:translateY(-3px)}
+    .feature-card:before{content:"";position:absolute;width:190px;height:190px;right:-70px;top:-80px;border-radius:50%;background:var(--accent-soft)}
+    .feature-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+    .label-pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 10px;background:var(--accent-soft);color:var(--accent-2);font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+    .feature-person{position:relative;display:flex;align-items:center;gap:15px;margin-top:22px}
+    .portrait{width:66px;height:66px;border-radius:22px 22px 22px 7px;display:grid;place-items:center;flex:none;overflow:hidden;background:linear-gradient(145deg,var(--accent-soft),var(--surface-3));color:var(--accent-2);font:800 24px var(--sans);letter-spacing:-.06em}
+    .portrait img{width:100%;height:100%;object-fit:cover}
+    .feature-person h2{margin:0;font:800 23px/1.15 var(--sans);letter-spacing:-.055em}
+    .feature-person p{margin:5px 0 0;color:var(--muted);font-size:12px}
+    .feature-summary{margin:17px 0 0;color:var(--muted);font-size:13px;line-height:1.7;position:relative}
+    .feature-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;position:relative}
+    .feature-link{color:var(--accent-2);font-size:12px;font-weight:800}
+    .quote-card{padding:18px 21px;border-radius:22px;background:var(--surface-2);border:1px solid var(--line);position:relative}
+    .quote-mark{font:52px/.7 Georgia,serif;color:var(--accent);opacity:.7}
+    .quote-card blockquote{margin:8px 0 12px;font:500 17px/1.45 Georgia,"Times New Roman",serif;letter-spacing:-.02em}
+    .quote-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}
+    .quote-meta strong{color:var(--text);font-weight:700}
+    .status-mini{display:inline-flex;align-items:center;gap:5px}
+    .status-mini:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--warn)}
+    .section-rule{height:1px;background:var(--line);margin:10px 0 26px}
+    .browse{padding:6px 0 76px}
+    .browse-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px}
+    .browse-head h2{font:800 clamp(27px,4vw,38px)/1.1 var(--sans);letter-spacing:-.065em;margin:5px 0 0}
+    .browse-head p{margin:7px 0 0;color:var(--muted);font-size:13px}
+    .search-wrap{position:relative;width:min(360px,100%)}
+    .search-wrap svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted);pointer-events:none}
+    .search{width:100%;height:47px;border:1px solid var(--line);border-radius:999px;padding:0 18px 0 43px;background:var(--surface);outline:none;transition:border-color .2s,box-shadow .2s}
+    .search:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 12%,transparent)}
+    .view-tabs{display:flex;gap:5px;padding:5px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%;margin-bottom:22px}
+    .view-tab{border:0;background:transparent;border-radius:999px;padding:10px 17px;font-size:12px;font-weight:800;color:var(--muted);transition:all .2s;white-space:nowrap}
+    .view-tab[aria-selected="true"]{background:var(--surface);color:var(--accent-2);box-shadow:0 2px 9px rgba(0,0,0,.06)}
+    .browse-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+    .browse-count{font-size:12px;color:var(--muted)}
+    .chip-row{display:flex;align-items:center;gap:7px;overflow-x:auto;padding:3px 1px 9px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+    .chip{min-height:33px;flex:none;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;transition:all .2s}
+    .chip:hover,.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 50%,var(--line));color:var(--accent-2)}
+    .alphabet{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 18px}
+    .letter{width:31px;height:31px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:11px;font-weight:800;color:var(--muted)}
+    .letter[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}
+    .letter:disabled{opacity:.28;cursor:not-allowed}
+    .people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .person-card{min-width:0;display:flex;align-items:flex-start;gap:13px;padding:16px;border:1px solid var(--line);border-radius:19px;background:var(--surface);cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;animation:cardIn .5s both}
+    .person-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:var(--shadow-sm)}
+    .person-card .portrait{width:51px;height:51px;border-radius:17px 17px 17px 5px;font-size:17px}
+    .person-card-body{min-width:0;flex:1}
+    .person-card h3{font:800 16px/1.25 var(--sans);letter-spacing:-.035em;margin:1px 0 5px;overflow-wrap:anywhere}
+    .person-meta{font-size:10px;color:var(--muted);line-height:1.45}
+    .person-one-line{font-size:11px;line-height:1.55;color:var(--muted);margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .card-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+    .card-tag{font-size:9px;color:var(--accent-2);background:var(--accent-soft);padding:3px 7px;border-radius:999px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .timeline-list{display:grid;gap:12px;position:relative}
+    .timeline-group{display:grid;grid-template-columns:105px minmax(0,1fr);gap:16px;align-items:start}
+    .timeline-year{position:sticky;top:calc(var(--header-h) + 16px);padding-top:15px;display:flex;align-items:center;gap:10px;color:var(--accent-2)}
+    .timeline-year strong{font:800 25px/1 var(--sans);letter-spacing:-.06em}
+    .timeline-year:after{content:"";height:1px;flex:1;background:var(--line)}
+    .timeline-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-left:1px solid var(--line);padding:8px 0 8px 16px;position:relative}
+    .timeline-people:before{content:"";position:absolute;left:-4px;top:27px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px var(--bg)}
+    .empty-state{padding:48px 20px;text-align:center;border:1px dashed var(--line);border-radius:22px;color:var(--muted);background:var(--surface)}
+    .empty-state strong{display:block;color:var(--text);font-size:15px;margin-bottom:5px}
+    .pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:24px}
+    .page-number{font-size:12px;color:var(--muted);min-width:65px;text-align:center}
+    .load-sentinel{height:28px;display:grid;place-items:center;color:var(--muted);font-size:11px}
+    .tag-intro{margin:0 0 13px;color:var(--muted);font-size:12px}
+    footer{border-top:1px solid var(--line);padding:24px 0 calc(28px + env(safe-area-inset-bottom));color:var(--muted);font-size:11px}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    .footer-brand{font:800 15px var(--sans);color:var(--text)}
+    .data-note{max-width:570px;text-align:right}
+    .toast{position:fixed;z-index:80;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:11px 16px;border-radius:999px;font-size:12px;font-weight:700;box-shadow:var(--shadow);transition:all .25s;max-width:calc(100% - 32px);text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .profile-overlay{position:fixed;inset:0;z-index:60;background:rgba(22,12,18,.48);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:22px}
+    .profile-overlay.open{display:flex;animation:fadeIn .25s both}
+    .profile-panel{width:min(960px,100%);height:min(91vh,920px);background:var(--bg);border:1px solid var(--line);border-radius:26px;box-shadow:0 25px 90px rgba(0,0,0,.22);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;animation:panelIn .35s cubic-bezier(.2,.8,.2,1) both}
+    .profile-toolbar{position:sticky;z-index:3;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 17px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .profile-toolbar-left,.profile-toolbar-right{display:flex;align-items:center;gap:7px}
+    .profile-content{width:min(760px,calc(100% - 44px));margin:0 auto;padding:32px 0 64px}
+    .profile-hero{padding:25px;border:1px solid var(--line);border-radius:25px;background:linear-gradient(135deg,var(--surface) 40%,var(--surface-2));position:relative;overflow:hidden}
+    .profile-hero:after{content:"";position:absolute;right:-80px;top:-120px;width:270px;height:270px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%);pointer-events:none}
+    .profile-identity{position:relative;display:flex;align-items:center;gap:18px;z-index:1}
+    .profile-identity .portrait{width:92px;height:92px;border-radius:29px 29px 29px 8px;font-size:31px}
+    .profile-name{font:800 clamp(29px,5.5vw,46px)/1.08 var(--sans);letter-spacing:-.07em;margin:0;overflow-wrap:anywhere}
+    .profile-native{color:var(--muted);font-size:13px;margin-top:5px}
+    .profile-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+    .profile-chip{font-size:10px;font-weight:700;padding:5px 9px;background:var(--accent-soft);border-radius:999px;color:var(--accent-2)}
+    .profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+    .profile-section{margin-top:31px;animation:rise .5s both;animation-delay:var(--delay,0ms)}
+    .profile-section h2{font:800 20px/1.25 var(--sans);letter-spacing:-.045em;margin:0 0 13px}
+    .section-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--accent-2);margin-bottom:6px}
+    .fact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+    .fact{padding:12px 14px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+    .fact span{display:block;font-size:9px;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+    .fact strong{font-size:12px;line-height:1.45;display:block;overflow-wrap:anywhere}
+    .prose-card{padding:18px 20px;border-radius:18px;border:1px solid var(--line);background:var(--surface);font-size:14px;line-height:1.85;white-space:pre-line}
+    .draft-flag,.verify-flag{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 24%,var(--line));border-radius:999px;padding:4px 8px;margin-bottom:9px}
+    .draft-flag:before,.verify-flag:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+    .info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .info-card{padding:16px;border:1px solid var(--line);background:var(--surface);border-radius:17px}
+    .info-card .section-kicker{margin-bottom:8px}
+    .info-card p{font-size:13px;line-height:1.75;margin:0}
+    .timeline-events{border-left:1px solid var(--line);margin-left:7px;padding-left:21px;display:grid;gap:16px}
+    .event{position:relative}
+    .event:before{content:"";position:absolute;left:-26px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}
+    .event-date{font:800 12px var(--sans);color:var(--accent-2)}
+    .event h3{font:700 14px/1.4 var(--sans);margin:3px 0 4px}
+    .event p{font-size:12px;line-height:1.7;color:var(--muted);margin:0}
+    .event-meta{font-size:10px;color:var(--muted);margin-top:5px}
+    .value-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .value-card{padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+    .value-type{font-size:9px;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:var(--accent-2)}
+    .value-card h3{font:800 14px/1.35 var(--sans);margin:6px 0}
+    .value-card p{font-size:11px;line-height:1.65;color:var(--muted);margin:0}
+    .quote-list{display:grid;gap:10px}
+    .quote-item{padding:17px 19px;background:var(--surface-2);border:1px solid var(--line);border-radius:17px}
+    .quote-item blockquote{font:500 18px/1.5 Georgia,"Times New Roman",serif;margin:0 0 11px;letter-spacing:-.02em}
+    .quote-item cite{display:block;font:600 11px var(--viet);color:var(--muted);font-style:normal}
+    .resource-group{margin-top:17px}
+    .resource-group h3{font:800 13px var(--sans);margin:0 0 8px;color:var(--accent-2)}
+    .resource-list{display:grid;gap:8px}
+    .resource-item{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--line);border-radius:15px;background:var(--surface);transition:border-color .2s,transform .2s}
+    .resource-item:hover{border-color:var(--accent);transform:translateX(2px)}
+    .resource-icon{width:31px;height:31px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-2);font-size:14px}
+    .resource-copy{min-width:0;flex:1}
+    .resource-copy strong{font:700 12px/1.45 var(--sans);display:block}
+    .resource-copy p{font-size:10px;color:var(--muted);line-height:1.6;margin:4px 0 0}
+    .resource-copy small{display:block;margin-top:5px;color:var(--muted);font-size:9px}
+    .source-links{display:flex;flex-wrap:wrap;gap:8px}
+    .source-link{font-size:11px;font-weight:700;color:var(--accent-2);padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+    .source-link:hover{border-color:var(--accent)}
+    .fine-print{padding:14px 16px;border:1px dashed var(--line);border-radius:15px;font-size:10px;color:var(--muted);line-height:1.7}
+    .profile-end{text-align:center;margin-top:34px}
+    .mobile-profile-dock{display:none}
+    @keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes panelIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes dieWiggle{0%,82%,100%{transform:rotate(0) translateY(0)}86%{transform:rotate(-13deg) translateY(-2px)}90%{transform:rotate(13deg) translateY(-2px)}94%{transform:rotate(-7deg)}97%{transform:rotate(4deg)}}
+    @keyframes softFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    @keyframes glowDrift{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+    @keyframes dockIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .hero-grid>div:first-child{animation:rise .7s .04s both}
+    .feature-stack{animation:rise .75s .14s both}
+    .feature-card:before{animation:glowDrift 9s ease-in-out infinite}
+    .brand-mark{animation:softFloat 5s ease-in-out infinite}
+    @media(max-width:900px){.hero-grid{grid-template-columns:1fr 1fr;gap:24px}.people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:clamp(40px,6vw,62px)}}
+    @media(max-width:680px){
+      :root{--header-h:67px}.shell{width:min(100% - 30px,560px)}.header-inner{min-height:var(--header-h)}.brand{font-size:20px}.brand-mark{width:29px;height:29px}.header-actions{gap:6px}.btn{min-height:39px;padding:0 12px;font-size:11px}.btn-square{width:39px;padding:0}.header-label{display:none}
+      .hero{padding:42px 0 27px}.hero-grid{grid-template-columns:1fr;gap:22px}.hero h1{font-size:clamp(42px,12vw,60px);max-width:10em;margin:12px 0}.hero-copy{font-size:14px;line-height:1.75}.hero-cta{margin-top:19px}.feature-card{padding:17px;border-radius:21px}.feature-person{margin-top:16px}.feature-person h2{font-size:21px}.quote-card{padding:15px 17px}.quote-card blockquote{font-size:16px}.browse{padding-bottom:56px}.browse-head{display:block}.browse-head h2{font-size:30px}.search-wrap{width:100%;margin-top:16px}.view-tabs{width:100%;display:grid;grid-template-columns:repeat(3,1fr);border-radius:15px}.view-tab{padding:10px 6px;font-size:11px}.people-grid{grid-template-columns:1fr;gap:9px}.person-card{padding:13px;border-radius:16px}.timeline-group{grid-template-columns:62px minmax(0,1fr);gap:9px}.timeline-year{top:calc(var(--header-h) + 10px)}.timeline-year strong{font-size:18px}.timeline-year:after{display:none}.timeline-people{grid-template-columns:1fr;padding-left:10px;gap:8px}.timeline-people:before{left:-4px}.alphabet{gap:4px}.letter{width:29px;height:29px}.footer-inner{display:block}.data-note{text-align:left;margin-top:7px}.profile-overlay{padding:0}.profile-panel{height:100dvh;height:100vh;width:100%;border:0;border-radius:0}.profile-toolbar{padding:calc(8px + env(safe-area-inset-top)) 13px 8px}.profile-content{width:calc(100% - 30px);padding:20px 0 calc(40px + env(safe-area-inset-bottom))}.profile-hero{padding:17px;border-radius:20px}.profile-identity{gap:12px;align-items:flex-start}.profile-identity .portrait{width:70px;height:70px;border-radius:21px;font-size:23px}.profile-name{font-size:clamp(27px,8vw,36px)}.profile-actions .btn{min-height:38px}.fact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.fact{padding:10px}.fact strong{font-size:11px}.info-grid,.value-grid{grid-template-columns:1fr}.profile-section{margin-top:25px}.profile-section h2{font-size:19px}.prose-card{font-size:13px;padding:15px}.profile-toolbar .btn{padding:0 10px}.profile-toolbar-right{gap:5px}
+      /* Thumb-zone navigation for iPhone: keep Back and Surprise reachable at the bottom. */
+      .profile-panel{height:100vh;height:100dvh;min-height:100dvh;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+      .profile-toolbar{justify-content:flex-end;min-height:58px;padding-top:calc(8px + env(safe-area-inset-top));}
+      .profile-toolbar-left{display:none}
+      .profile-toolbar-right .btn{min-height:43px;border-radius:14px}
+      .profile-toolbar-right #profileSurprise{width:45px;min-width:45px;font-size:17px}
+      .profile-content{padding-bottom:calc(126px + env(safe-area-inset-bottom))}
+      .mobile-profile-dock{position:absolute;z-index:75;left:0;right:0;bottom:0;display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 91%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);box-shadow:0 -9px 28px rgba(43,22,34,.08)}
+      .profile-overlay.open .mobile-profile-dock{display:grid;animation:dockIn .28s cubic-bezier(.2,.8,.2,1) both}
+      .mobile-profile-dock .btn{width:100%;min-width:0;min-height:55px;padding:0 8px;border-radius:16px;font-size:12px;line-height:1.2;white-space:nowrap;box-shadow:0 5px 14px rgba(60,30,48,.07)}
+      .mobile-profile-dock .dock-back{background:var(--surface);border-color:var(--line);}
+      .mobile-profile-dock .dock-surprise{font-size:13px;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 22%,transparent)}
+      #headerSurprise{min-height:45px;padding:0 13px;border-radius:14px;font-size:12px;gap:7px;box-shadow:0 5px 15px color-mix(in srgb,var(--accent) 16%,transparent)}
+      #headerSurprise .header-label{display:inline;font-size:11px}
+      #headerSurprise .emoji-icon{font-size:16px}
+      .header-actions{gap:8px}
+    }
+    @media(max-width:360px){
+      .shell{width:calc(100% - 24px)}
+      #headerSurprise{padding:0 10px;gap:5px}
+      #headerSurprise .header-label{font-size:10px}
+      .mobile-profile-dock{gap:7px;padding-left:10px;padding-right:10px}
+      .mobile-profile-dock .btn{font-size:11px;padding:0 5px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <div class="top-progress" id="topProgress"></div>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Tâm Nhi home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></span>
+        Tâm Nhi
+      </a>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="headerSurprise" type="button"><span class="emoji-icon" aria-hidden="true">🎲</span><span class="header-label">Surprise me</span></button>
+        <button class="btn btn-square btn-quiet" id="themeToggle" type="button" aria-label="Switch colour theme" title="Switch theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero shell">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">A little library of remarkable lives</div>
+          <h1>Meet remarkable <em>kind hearts.</em></h1>
+          <p class="hero-copy">Stories, values, words, and work worth remembering. A growing collection for curious mind and kind hearts — made for Tâm Nhi and everyone who loves to learn.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" id="heroSurprise" type="button"><span class="emoji-icon" aria-hidden="true">🎲</span> Meet someone new</button>
+            <button class="btn" id="exploreButton" type="button"><span aria-hidden="true">🧭</span> Explore the library <span aria-hidden="true">↓</span></button>
+          </div>
+          <div class="collection-note"><span class="live-dot"></span><span id="collectionStatus">Connecting to the library…</span></div>
+        </div>
+        <div class="feature-stack">
+          <article class="feature-card" id="featuredCard" aria-live="polite">
+            <div class="feature-top"><span class="label-pill">💗 A person to meet</span><span class="eyebrow" id="featureIndex">01 / —</span></div>
+            <div class="feature-person"><div class="portrait" id="featurePortrait">TN</div><div><h2 id="featureName">A good story is waiting</h2><p id="featureMeta">The collection is loading</p></div></div>
+            <p class="feature-summary" id="featureSummary">A new person will be chosen from the libraby collection.</p>
+            <div class="feature-foot"><span class="muted" id="featureStatus">From the Tâm Nhi collection</span><a href="#" class="feature-link" id="featureOpen">Open story ↗</a></div>
+          </article>
+          <article class="quote-card" id="dailyQuote" hidden>
+            <div class="quote-mark" aria-hidden="true">“</div>
+            <blockquote id="dailyQuoteText"></blockquote>
+            <div class="quote-meta"><strong id="dailyQuoteBy"></strong><span class="status-mini" id="dailyQuoteStatus"></span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="browse shell" id="browse">
+      <div class="section-rule"></div>
+      <div class="browse-head">
+        <div><div class="eyebrow">Find a story</div><h2>Explore the library</h2><p>Follow a lifetime, browse a name, or explore the ideas people lived by.</p></div>
+        <div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m16.5 16.5 4 4"/></svg><input class="search" id="searchInput" type="search" placeholder="Search people, values, fields…" autocomplete="off" aria-label="Search the library"></div>
+      </div>
+      <div class="view-tabs" role="tablist" aria-label="Library views">
+        <button class="view-tab" type="button" role="tab" data-view="timeline" aria-selected="true">Timeline</button>
+        <button class="view-tab" type="button" role="tab" data-view="az" aria-selected="false">A–Z names</button>
+        <button class="view-tab" type="button" role="tab" data-view="values" aria-selected="false">Values & ideas</button>
+      </div>
+      <div id="viewContent" aria-live="polite"><div class="empty-state"><strong>Opening the library…</strong>Reading the latest spreadsheet.</div></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <div><div class="footer-brand">Tâm Nhi <span aria-hidden="true">♡</span></div><div>Made with love by Tam Nhi's Dad</div></div>
+      <div class="data-note" id="footerDataNote">The data is hand-picked by human, addition information are collected by machince and be verified by Tam Nhi's Dad</div>
+    </div>
+  </footer>
+
+  <div class="profile-overlay" id="profileOverlay" aria-hidden="true">
+    <section class="profile-panel" id="profilePanel" role="dialog" aria-modal="true" aria-label="Person biography">
+      <div class="profile-toolbar">
+        <div class="profile-toolbar-left"><button class="btn" id="closeProfile" type="button"><span aria-hidden="true">←</span> Back to library</button></div>
+        <div class="profile-toolbar-right"><button class="btn" id="shareProfile" type="button"><span aria-hidden="true">📤</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></svg><span class="header-label">Share</span></button><button class="btn btn-square btn-quiet" id="profileSurprise" type="button" aria-label="Surprise me with another person">🎲</button></div>
+      </div>
+      <div class="profile-content" id="profileContent"></div>
+    </section>
+    <div class="mobile-profile-dock" aria-label="Profile actions">
+      <button class="btn dock-back" id="mobileBack" type="button">← Back to library</button>
+      <button class="btn btn-primary dock-surprise" id="mobileSurprise" type="button"><span class="emoji-icon" aria-hidden="true">🎲</span> Surprise me</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const DB_FILES = ['data.xlsx', 'database.xlsx'];
+      const PAGE_SIZE = 24;
+      const $ = (selector, root=document) => root.querySelector(selector);
+      const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const plain = value => String(value ?? '').trim();
+      const norm = value => plain(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      const safeUrl = value => { try { const u = new URL(plain(value)); return ['http:','https:'].includes(u.protocol) ? u.href : ''; } catch { return ''; } };
+      const splitList = value => plain(value).split(/[;,|]/).map(x=>x.trim()).filter(Boolean);
+      const truncate = (value, n=140) => { const s=plain(value); return s.length>n ? s.slice(0,n-1).trimEnd()+'…' : s; };
+      const state = {db:null, view:'timeline', search:'', letter:'', valueTag:'', page:0, timelineIndex:0, activeId:null, featuredId:null, lastHash:'', dataHash:'', refreshTimer:null, toastTimer:null, previousFocus:null};
+      const collator = new Intl.Collator(['en','vi'], {sensitivity:'base',numeric:true});
+
+      function parseYear(value) {
+        if (value === null || value === undefined || value === '') return null;
+        if (value instanceof Date && !Number.isNaN(value.getTime())) return value.getUTCFullYear();
+        if (typeof value === 'number' && Number.isFinite(value)) {
+          if (value > 15000 && value < 90000) return new Date(Math.round((value - 25569) * 86400000)).getUTCFullYear();
+          return Math.trunc(value);
+        }
+        const s = plain(value);
+        const match = s.match(/^\s*(-?\d{1,6})/);
+        if (match) return Number(match[1]);
+        const date = new Date(s);
+        return Number.isNaN(date.getTime()) ? null : date.getUTCFullYear();
+      }
+      function formatYear(year) { if (year === null || year === undefined) return 'Year not listed'; return year < 0 ? `${Math.abs(year)} BCE` : String(year); }
+      function formatDate(value) {
+        const s=plain(value); if(!s) return 'Not listed';
+        const y=parseYear(value); if(y===null) return s;
+        if(/^\d{4}$/.test(s)) return s;
+        const month=s.match(/^\d{4}-(\d{2})$/); if(month){ const d=new Date(Date.UTC(y,Number(month[1])-1,1)); return d.toLocaleDateString('en',{month:'long',year:'numeric',timeZone:'UTC'}); }
+        const d=new Date(s); if(!Number.isNaN(d.getTime())) return d.toLocaleDateString('en',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+        return s;
+      }
+      function initials(name) { return plain(name).split(/\s+/).filter(Boolean).slice(0,2).map(x=>Array.from(x)[0]).join('').toUpperCase() || '♡'; }
+      function isDraft(value) { return /^\s*draft\s*:/i.test(plain(value)); }
+      function cleanDraft(value) { return plain(value).replace(/^\s*draft\s*:\s*/i,''); }
+      function verificationClass(value) { const s=plain(value).toLowerCase(); if(!s || /unverified|draft|not verified|not listed|unknown/.test(s)) return 'warn'; return /verified|primary/.test(s) ? 'ok' : 'warn'; }
+      function rowScore(row) { return Object.values(row).filter(v=>v!=='' && v!==null && v!==undefined).length; }
+      function dedupeRows(rows, idKey, fallbackKeys=[]) {
+        const out=[], seen=new Map();
+        for(const row of rows){
+          if(!row || !Object.values(row).some(v=>plain(v))) continue;
+          const id=plain(row[idKey]);
+          const key=id ? `id:${id.toLowerCase()}` : `row:${fallbackKeys.map(k=>norm(row[k])).join('|') || JSON.stringify(row)}`;
+          if(!seen.has(key)){seen.set(key,out.length);out.push(row);}
+          else {const idx=seen.get(key);if(rowScore(row)>rowScore(out[idx])) out[idx]=row;}
+        }
+        return out;
+      }
+      function getSurname(p) {
+        const explicit=plain(p.surname || p.family_name || p.last_name);
+        return explicit || plain(p.display_name || p.full_name).split(/\s+/).filter(Boolean).pop() || '';
+      }
+      function parseTags(p, values=[]) {
+        return [...new Set([
+          ...splitList(p.tags), ...splitList(p.fields), ...splitList(p.roles),
+          ...values.flatMap(v=>[plain(v.name),plain(v.type)]).filter(Boolean)
+        ])];
+      }
+      function hashBytes(bytes) {
+        let h=2166136261;
+        for(let i=0;i<bytes.length;i++){h^=bytes[i];h=Math.imul(h,16777619);}
+        return (h>>>0).toString(16)+'-'+bytes.length;
+      }
+      function readSheet(workbook, name) {
+        const sheet=workbook.Sheets[name];
+        return sheet ? XLSX.utils.sheet_to_json(sheet,{defval:'',raw:false}) : [];
+      }
+      function buildDatabase(buffer) {
+        if(!window.XLSX) throw new Error('The spreadsheet reader did not load. Check your internet connection and reload.');
+        const workbook=XLSX.read(buffer,{type:'array',cellDates:true});
+        const rawPeople=readSheet(workbook,'People').filter(r=>plain(r.display_name || r.full_name));
+        const people=[], idAliases=new Map(), byName=new Map(), byId=new Map();
+        for(const raw of rawPeople){
+          const p={...raw};
+          p.display_name=plain(p.display_name || p.full_name);
+          p.person_id=plain(p.person_id) || `person-${norm(p.display_name).replace(/\s+/g,'-')}`;
+          p.birth_year=parseYear(p.born);
+          p.death_year=parseYear(p.died);
+          const nameKey=norm(p.full_name || p.display_name);
+          const bornKey=p.birth_year===null?'':String(p.birth_year);
+          const idKey=p.person_id.toLowerCase();
+          const old=byId.get(idKey) || (byName.has(nameKey+'|'+bornKey)?people[byName.get(nameKey+'|'+bornKey)]:null);
+          if(old){
+            idAliases.set(p.person_id,old.person_id);byId.set(idKey,old);
+            const keepId=old.person_id;
+            if(rowScore(p)>rowScore(old)) Object.assign(old,p,{person_id:keepId});
+            else for(const [k,v] of Object.entries(p)) if((old[k]===undefined||old[k]==='') && v!=='') old[k]=v;
+          } else {
+            byName.set(nameKey+'|'+bornKey,people.length);byId.set(idKey,p);
+            people.push(p);idAliases.set(p.person_id,p.person_id);
+          }
+        }
+        const remap = row => ({...row,person_id:idAliases.get(plain(row.person_id)) || plain(row.person_id)});
+        const timeline=dedupeRows(readSheet(workbook,'Timeline').map(remap),'event_id',['person_id','date','title']);
+        const quotes=dedupeRows(readSheet(workbook,'Quotes').map(remap),'quote_id',['person_id','quote','theme']);
+        const values=dedupeRows(readSheet(workbook,'Values').map(remap),'value_id',['person_id','name','type']);
+        const resources=dedupeRows(readSheet(workbook,'Resources').map(remap),'resource_id',['person_id','title','url']);
+        const questions=dedupeRows(readSheet(workbook,'Questions'),'qid',['section','question']);
+        const byPerson=(rows)=>{
+          const map=new Map();
+          for(const row of rows){const id=plain(row.person_id);if(!id)continue;if(!map.has(id))map.set(id,[]);map.get(id).push(row);}
+          return map;
+        };
+        const db={people,timeline,quotes,values,resources,questions,eventsByPerson:byPerson(timeline),quotesByPerson:byPerson(quotes),valuesByPerson:byPerson(values),resourcesByPerson:byPerson(resources),resourceById:new Map(resources.map(r=>[plain(r.resource_id),r])),
+          valuesList:[...new Set(values.map(v=>plain(v.name)).filter(Boolean))].sort(collator.compare),
+          tagsList:[],loadedAt:new Date(),workbookSheets:workbook.SheetNames||[]};
+        db.tagsList=[...new Set(people.flatMap(p=>parseTags(p,db.valuesByPerson.get(p.person_id)||[])))].sort(collator.compare);
+        db.people.sort((a,b)=>{
+          if(a.birth_year===null && b.birth_year!==null)return 1;
+          if(a.birth_year!==null && b.birth_year===null)return -1;
+          return (a.birth_year??0)-(b.birth_year??0) || collator.compare(a.display_name,b.display_name);
+        });
+        db.peopleById=new Map(db.people.map(p=>[p.person_id,p]));
+        db.letters=[...new Set(db.people.map(p=>getSurname(p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').charAt(0).toUpperCase()).filter(x=>/^[A-Z]$/.test(x)))].sort();
+        return db;
+      }
+      function personCard(p,index=0,context='') {
+        const pValues=state.db.valuesByPerson.get(p.person_id)||[];
+        const tags=parseTags(p,pValues).slice(0,2);
+        const meta=[p.birth_year!==null?`Born ${formatYear(p.birth_year)}`:'Birth year not listed',plain(p.nationality),splitList(p.fields).slice(0,1)[0]].filter(Boolean).join(' · ');
+        const image=safeUrl(p.image_url);
+        return `<article class="person-card" tabindex="0" role="link" data-person="${esc(p.person_id)}" style="animation-delay:${Math.min(index%8,7)*35}ms" aria-label="Open profile for ${esc(p.display_name)}">
+          <div class="portrait">${image?`<img src="${esc(image)}" alt="Portrait of ${esc(p.display_name)}" loading="lazy" onerror="this.parentElement.textContent='${esc(initials(p.display_name))}'">`:esc(initials(p.display_name))}</div>
+          <div class="person-card-body"><h3>${esc(p.display_name)}</h3><div class="person-meta">${esc(meta)}</div><p class="person-one-line">${esc(truncate(p.one_liner||p.why_famous||'',125))}</p>${tags.length?`<div class="card-tags">${tags.map(t=>`<span class="card-tag">${esc(t)}</span>`).join('')}</div>`:''}</div>
+        </article>`;
+      }
+      function emptyState(title,detail) { return `<div class="empty-state"><strong>${esc(title)}</strong>${esc(detail)}</div>`; }
+      function filteredPeople() {
+        const q=norm(state.search);
+        return state.db.people.filter(p=>{
+          if(!q) return true;
+          const items=[p.display_name,p.full_name,p.native_name,p.nationality,p.roles,p.fields,p.one_liner,p.why_famous,p.tags,...(state.db.valuesByPerson.get(p.person_id)||[]).flatMap(v=>[v.name,v.type,v.description])];
+          return norm(items.join(' ')).includes(q);
+        });
+      }
+      function setView(view) {
+        state.view=view;state.page=0;state.timelineIndex=0;state.letter='';state.valueTag='';
+        document.querySelectorAll('.view-tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===view)));
+        renderView();
+      }
+      function renderView() {
+        if(!state.db)return;
+        const root=$('#viewContent');
+        if(state.view==='timeline') renderTimeline(root);
+        else if(state.view==='az') renderAZ(root);
+        else renderValues(root);
+      }
+      function renderTimeline(root) {
+        const people=filteredPeople();
+        root.innerHTML=`<div class="browse-tools"><span class="browse-count">${people.length.toLocaleString()} ${people.length===1?'person':'people'} in this view</span><span class="browse-count">Earliest to latest birth year</span></div><div class="timeline-list" id="timelineList"></div><div class="load-sentinel" id="timelineSentinel">Scroll to discover more</div>`;
+        const list=$('#timelineList',root);
+        const groups=[];
+        for(const p of people){const year=p.birth_year===null?'unknown':p.birth_year;let g=groups[groups.length-1];if(!g||g.year!==year){g={year,people:[]};groups.push(g);}g.people.push(p);}
+        state.timelineGroups=groups;state.timelineIndex=0;
+        appendTimelineGroups(6);
+        if(state.timelineIndex<groups.length && 'IntersectionObserver' in window){
+          state.timelineObserver?.disconnect();
+          state.timelineObserver=new IntersectionObserver(entries=>{
+            if(entries.some(e=>e.isIntersecting)){
+              const target=$('#timelineSentinel');
+              if(target)state.timelineObserver.unobserve(target);
+              appendTimelineGroups(6);
+              if(target && state.timelineIndex<groups.length) requestAnimationFrame(()=>state.timelineObserver?.observe(target));
+            }
+          }, {rootMargin:'700px 0px'});
+          const sentinel=$('#timelineSentinel'); if(sentinel)state.timelineObserver.observe(sentinel);
+        } else if(state.timelineIndex<groups.length) {
+          $('#timelineSentinel').textContent='Scroll to load more people.';
+          const loadOnScroll=()=>{const sentinel=$('#timelineSentinel');if(state.view==='timeline'&&sentinel&&state.timelineIndex<groups.length&&sentinel.getBoundingClientRect().top<innerHeight+650)appendTimelineGroups(6);};
+          window.addEventListener('scroll',loadOnScroll,{passive:true});requestAnimationFrame(loadOnScroll);
+        }
+        if(!people.length) root.innerHTML=emptyState('No matching people yet','Try another name, value, or field.');
+      }
+      function appendTimelineGroups(count) {
+        const list=$('#timelineList');if(!list)return;
+        const sentinel=$('#timelineSentinel');
+        const groups=state.timelineGroups||[];
+        const frag=document.createDocumentFragment();
+        let added=0;
+        while(state.timelineIndex<groups.length && added<count){
+          const group=groups[state.timelineIndex++];
+          const wrapper=document.createElement('section');wrapper.className='timeline-group';
+          const year=document.createElement('div');year.className='timeline-year';year.innerHTML=`<strong>${group.year==='unknown'?'—':esc(formatYear(group.year))}</strong>`;
+          const cards=document.createElement('div');cards.className='timeline-people';cards.innerHTML=group.people.map((p,i)=>personCard(p,i)).join('');
+          wrapper.append(year,cards);frag.append(wrapper);added++;
+        }
+        list.append(frag);
+        if(sentinel){sentinel.textContent=state.timelineIndex>=groups.length?'You’re all caught up.':'Keep scrolling to meet more people.';if(state.timelineIndex>=groups.length)state.timelineObserver?.disconnect();}
+      }
+      function renderAZ(root) {
+        const people=filteredPeople();
+        const withLetter=people.filter(p=>{
+          const first=getSurname(p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').charAt(0).toUpperCase();
+          return /^[A-Z]$/.test(first);
+        }).sort((a,b)=>collator.compare(getSurname(a),getSurname(b))||collator.compare(a.display_name,b.display_name));
+        const letters=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+        const letterCounts=new Map();for(const p of withLetter){const l=getSurname(p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').charAt(0).toUpperCase();letterCounts.set(l,(letterCounts.get(l)||0)+1);}
+        const active=state.letter;
+        const chosen=active?withLetter.filter(p=>getSurname(p).normalize('NFD').replace(/[\u0300-\u036f]/g,'').charAt(0).toUpperCase()===active):withLetter;
+        const start=state.page*PAGE_SIZE;
+        const pages=Math.max(1,Math.ceil(chosen.length/PAGE_SIZE));state.page=Math.min(state.page,pages-1);
+        root.innerHTML=`<div class="browse-tools"><span class="browse-count">${chosen.length.toLocaleString()} ${chosen.length===1?'name':'names'} · surname A–Z</span><span class="browse-count">${active?`Letter ${esc(active)}`:'All letters'}</span></div>
+          <div class="alphabet" aria-label="Filter by surname initial">${letters.map(l=>`<button class="letter" type="button" data-letter="${l}" aria-pressed="${active===l}" ${letterCounts.has(l)?'':'disabled'}>${l}</button>`).join('')}<button class="letter" type="button" data-letter="" aria-pressed="${!active}">All</button></div>
+          <div class="people-grid" id="azGrid">${chosen.slice(start,start+PAGE_SIZE).map((p,i)=>personCard(p,i)).join('')}</div>
+          <div class="pagination"><button class="btn" id="prevPage" type="button" ${state.page===0?'disabled':''}>← Previous</button><span class="page-number">${state.page+1} / ${pages}</span><button class="btn" id="nextPage" type="button" ${state.page>=pages-1?'disabled':''}>Next →</button></div>
+          <p class="tag-intro">Uses the workbook’s <code>surname</code> or <code>family_name</code> field when present; otherwise it uses the final word of the display name.</p>`;
+        if(!chosen.length) $('#azGrid',root).innerHTML=emptyState('No names in this group','Choose another letter or clear your search.');
+      }
+      function renderValues(root) {
+        const people=filteredPeople();
+        const tags=[...new Set(people.flatMap(p=>parseTags(p,state.db.valuesByPerson.get(p.person_id)||[])))].sort(collator.compare);
+        let chosen=people;
+        if(state.valueTag) chosen=people.filter(p=>parseTags(p,state.db.valuesByPerson.get(p.person_id)||[]).some(t=>norm(t)===norm(state.valueTag)));
+        root.innerHTML=`<p class="tag-intro">Explore people through the principles, habits, fields, and tags recorded in the workbook.</p>
+          <div class="chip-row" aria-label="Filter by values and tags"><button class="chip" type="button" data-value-tag="" aria-pressed="${!state.valueTag}">All ideas</button>${tags.map(tag=>`<button class="chip" type="button" data-value-tag="${esc(tag)}" aria-pressed="${norm(tag)===norm(state.valueTag)}">${esc(tag)}</button>`).join('')}</div>
+          <div class="browse-tools"><span class="browse-count">${chosen.length.toLocaleString()} people</span><span class="browse-count">${state.valueTag?`Filtered by ${esc(state.valueTag)}`:'All recorded values and tags'}</span></div>
+          <div class="people-grid">${chosen.map((p,i)=>personCard(p,i)).join('')}</div>`;
+        if(!chosen.length) root.querySelector('.people-grid').innerHTML=emptyState('No people match this idea','Try a different tag or return to all ideas.');
+      }
+      function showToast(message) {
+        const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove('show'),2400);
+      }
+      function updateProgress() {
+        const d=document.documentElement;const max=d.scrollHeight-innerHeight;$('#topProgress').style.width=(max>0?Math.min(100,d.scrollTop/max*100):0)+'%';
+      }
+      function updateCollectionStatus() {
+        const n=state.db.people.length;
+        $('#collectionStatus').textContent=`${n.toLocaleString()} ${n===1?'profile':'profiles'} · live spreadsheet`;
+        const updated=state.db.people.map(p=>plain(p.last_updated)).filter(Boolean).sort().pop();
+        $('#footerDataNote').textContent=`Spreadsheet source · ${n.toLocaleString()} ${n===1?'profile':'profiles'} · ${updated?`latest profile date: ${updated} · `:''}auto-checks for updates while this page is open. Draft and unverified material is labelled.`;
+      }
+      function pickRandom(excludeId='') {
+        const arr=state.db?.people||[];if(!arr.length)return null;
+        const choices=arr.filter(p=>p.person_id!==excludeId);return choices[Math.floor(Math.random()*choices.length)]||arr[0];
+      }
+      function renderFeatured() {
+        const p=pickRandom();if(!p)return;
+        state.featuredId=p.person_id;
+        const image=safeUrl(p.image_url);
+        $('#featurePortrait').innerHTML=image?`<img src="${esc(image)}" alt="" onerror="this.parentElement.textContent='${esc(initials(p.display_name))}'">`:esc(initials(p.display_name));
+        $('#featureName').textContent=p.display_name;
+        $('#featureMeta').textContent=[p.birth_year!==null?`Born ${formatYear(p.birth_year)}`:'Birth year not listed',plain(p.nationality),splitList(p.fields)[0]].filter(Boolean).join(' · ')||'A remarkable life';
+        $('#featureSummary').textContent=truncate(p.one_liner||p.why_famous||'A story from the Tâm Nhi library.',160);
+        $('#featureStatus').textContent=plain(p.status)||'From the Tâm Nhi collection';
+        $('#featureIndex').textContent=`01 / ${String(state.db.people.length).padStart(2,'0')}`;
+        $('#featureOpen').href='#'+encodeURIComponent(p.person_id);
+      }
+      function renderDailyQuote() {
+        const q=state.db.quotes[Math.floor(Math.random()*state.db.quotes.length)];
+        if(!q || !plain(q.quote)){ $('#dailyQuote').hidden=true;return; }
+        $('#dailyQuote').hidden=false;$('#dailyQuoteText').textContent=q.quote;
+        const p=state.db.peopleById.get(plain(q.person_id));
+        $('#dailyQuoteBy').textContent=`— ${plain(p?.display_name)||'Unknown attribution'}`;
+        const status=plain(q.verification)||'Verification not listed';
+        $('#dailyQuoteStatus').textContent=/unverified/i.test(status)?'Unverified in workbook':status;
+      }
+      function updateViewCounts() {
+        const n=state.db.people.length;
+        $('#featureIndex').textContent=`01 / ${String(n).padStart(2,'0')}`;
+      }
+      function renderAll() {
+        updateCollectionStatus();renderFeatured();renderDailyQuote();updateViewCounts();renderView();
+      }
+      function linkButton(label,url) { const u=safeUrl(url);return u?`<a class="source-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:''; }
+      function sourceStatus(value) {
+        const status=plain(value)||'Verification not listed';
+        const kind=verificationClass(status);
+        return `<span class="verify-flag ${kind==='ok'?'is-ok':''}">${esc(status)}</span>`;
+      }
+      function resourceFor(id) { return state.db.resourceById.get(plain(id)); }
+      function profileSection(title,kicker,html,index) {
+        if(!html)return '';
+        return `<section class="profile-section" style="--delay:${Math.min(index,8)*45}ms"><div class="section-kicker">${esc(kicker||'')}</div><h2>${esc(title)}</h2>${html}</section>`;
+      }
+      function renderProfile(p) {
+        const events=(state.db.eventsByPerson.get(p.person_id)||[]).slice().sort((a,b)=>(parseYear(a.date)??99999)-(parseYear(b.date)??99999)||collator.compare(a.date,b.date));
+        const values=state.db.valuesByPerson.get(p.person_id)||[];
+        const quotes=state.db.quotesByPerson.get(p.person_id)||[];
+        const resources=state.db.resourcesByPerson.get(p.person_id)||[];
+        const image=safeUrl(p.image_url);
+        const roleTags=[...splitList(p.roles),...splitList(p.fields)].slice(0,7);
+        const status=plain(p.status)||'Status not listed';
+        const facts=[['Born',formatDate(p.born)],['Died',plain(p.died)?formatDate(p.died):'Not listed'],['Birthplace',p.birthplace],['Nationality',p.nationality],['Known for',p.one_liner],['Fields',p.fields]];
+        let html=`<header class="profile-hero"><div class="profile-identity"><div class="portrait">${image?`<img src="${esc(image)}" alt="Portrait of ${esc(p.display_name)}" onerror="this.parentElement.textContent='${esc(initials(p.display_name))}'">`:esc(initials(p.display_name))}</div><div><h1 class="profile-name">${esc(p.display_name)}</h1>${p.full_name&&norm(p.full_name)!==norm(p.display_name)?`<div class="profile-native">${esc(p.full_name)}</div>`:''}<div class="profile-chips">${roleTags.map(x=>`<span class="profile-chip">${esc(x)}</span>`).join('')}${status?`<span class="profile-chip">${esc(status)}</span>`:''}</div></div></div><div class="profile-actions"><button class="btn btn-primary" id="profileShareHero" type="button">📤 Share this story</button><button class="btn" id="profileNext" type="button">🎲 Meet another person</button></div><div class="fact-grid">${facts.filter(x=>plain(x[1])).map(x=>`<div class="fact"><span>${esc(x[0])}</span><strong>${esc(x[1])}</strong></div>`).join('')}</div></header>`;
+        let i=0;
+        if(p.one_liner) html+=profileSection('✨ At a glance','The short version',`<div class="prose-card">${esc(p.one_liner)}</div>`,i++);
+        if(p.why_famous) html+=profileSection('🌟 Why they are remembered','What made them known',`<div class="prose-card">${esc(p.why_famous)}</div>`,i++);
+        if(p.story){const draft=isDraft(p.story);html+=profileSection('📖 The story','A life in context',`${draft?'<span class="draft-flag">Draft in source workbook</span>':''}<div class="prose-card">${esc(cleanDraft(p.story))}</div>`,i++);}
+        if(p.legacy){const draft=isDraft(p.legacy);html+=profileSection('🌱 Their legacy','What remains',`${draft?'<span class="draft-flag">Draft in source workbook</span>':''}<div class="prose-card">${esc(cleanDraft(p.legacy))}</div>`,i++);}
+        if(events.length){html+=profileSection('🕰️ Life in moments','Timeline',`<div class="timeline-events">${events.map(e=>{const r=resourceFor(e.source_id);return `<article class="event"><div class="event-date">${esc(formatDate(e.date))}${e.category?` · ${esc(e.category)}`:''}</div><h3>${esc(e.title)}</h3>${e.description?`<p>${esc(e.description)}</p>`:''}${e.location?`<div class="event-meta">${esc(e.location)}</div>`:''}${e.significance?`<div class="event-meta">${esc(e.significance)}</div>`:''}<div class="event-meta">${sourceStatus(e.verification)} ${r&&safeUrl(r.url)?`<a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">Source resource ↗</a>`:''}</div></article>`;}).join('')}</div>`,i++);}
+        if(values.length){html+=profileSection('💗 Values & ideas','What guided their work',`<div class="value-grid">${values.map(v=>{const r=resourceFor(v.source_id);return `<article class="value-card"><div class="value-type">${esc(v.type||'Idea')}</div><h3>${esc(v.name)}</h3>${v.description?`<p>${esc(v.description)}</p>`:''}${v.evidence?`<p style="margin-top:7px">${esc(v.evidence)}</p>`:''}<div style="margin-top:10px">${sourceStatus(v.verification)} ${r&&safeUrl(r.url)?`<a class="feature-link" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">Evidence ↗</a>`:''}</div></article>`;}).join('')}</div>`,i++);}
+        if(quotes.length){html+=profileSection('💬 Words to remember','Quotes in the workbook',`<div class="quote-list">${quotes.map(q=>{const r=resourceFor(q.source_id);return `<article class="quote-item"><blockquote>“${esc(q.quote)}”</blockquote><cite>${esc(q.theme||'Quote')}${q.year?` · ${esc(q.year)}`:''} · ${esc(q.medium||'Source medium not listed')}</cite><div style="margin-top:9px">${sourceStatus(q.verification)} ${q.context?`<div class="event-meta">${esc(q.context)}</div>`:''}${r&&safeUrl(r.url)?`<a class="feature-link" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">Open source ↗</a>`:''}</div></article>`;}).join('')}</div>`,i++);}
+        if(resources.length){
+          const groups=new Map();for(const r of resources){const category=plain(r.category)||plain(r.type)||'More to explore';if(!groups.has(category))groups.set(category,[]);groups.get(category).push(r);}
+          const groupHtml=[...groups.entries()].map(([category,items])=>`<div class="resource-group"><h3>${esc(category)}</h3><div class="resource-list">${items.map(r=>{const u=safeUrl(r.url);return `<article class="resource-item"><div class="resource-icon">${/book/i.test(r.type)?'▤':/video/i.test(r.type)?'▶':/podcast|audio/i.test(r.type)?'◖':/speech|transcript/i.test(r.type)?'✎':'↗'}</div><div class="resource-copy">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><strong>${esc(r.title||'Untitled resource')} ↗</strong></a>`:`<strong>${esc(r.title||'Untitled resource')}</strong>`}${r.description?`<p>${esc(r.description)}</p>`:''}<small>${[r.creator,r.year,r.reliability].map(plain).filter(Boolean).map(esc).join(' · ')}</small></div></article>`;}).join('')}</div></div>`).join('');
+          html+=profileSection('📚 Keep exploring','Books, talks, films, archives & more',groupHtml,i++);
+        }
+        const links=[linkButton('Wikipedia',p.wikipedia_url),linkButton('Official website',p.website_url) ].filter(Boolean).join('');
+        if(links)html+=profileSection('🔗 Useful links','Further reading',`<div class="source-links">${links}</div>`,i++);
+        const tags=parseTags(p,values);if(tags.length)html+=profileSection('🏷️ Topics','Browse by tags',`<div class="profile-chips">${tags.map(t=>`<span class="profile-chip">${esc(t)}</span>`).join('')}</div>`,i++);
+        html+=`<section class="profile-section" style="--delay:300ms"><div class="fine-print">This profile reflects the current spreadsheet rows. The site does not independently certify claims. Items marked Draft or Unverified retain the workbook’s status; an empty field means no information was supplied.</div></section><div class="profile-end"><button class="btn btn-primary" id="profileEndSurprise" type="button">🎲 Meet someone else</button></div>`;
+        $('#profileContent').innerHTML=html;
+      }
+      function openProfile(id) {
+        if(!state.db)return;
+        const p=state.db.peopleById.get(id);if(!p){showToast('That profile is not in the current spreadsheet.');return;}
+        state.previousFocus=document.activeElement;state.activeId=id;
+        const overlay=$('#profileOverlay');renderProfile(p);overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.classList.add('is-locked');$('#profilePanel').scrollTop=0;document.title=`${p.display_name} · Tâm Nhi`;
+        const close=$('#closeProfile');if(close)close.focus();
+      }
+      function closeProfile() {
+        const overlay=$('#profileOverlay');overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.classList.remove('is-locked');state.activeId=null;document.title='Tâm Nhi · A Library of Good People';
+        if(state.previousFocus&&typeof state.previousFocus.focus==='function')state.previousFocus.focus();
+        if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+      }
+      function openRandom(exclude='') {const p=pickRandom(exclude);if(p)location.hash=encodeURIComponent(p.person_id);}
+      async function shareCurrent() {
+        const p=state.db?.peopleById.get(state.activeId);if(!p)return;
+        const url=location.href;
+        const payload={title:`${p.display_name} · Tâm Nhi`,text:`Explore ${p.display_name}'s story in the Tâm Nhi library.`,url};
+        try {
+          if(navigator.share){await navigator.share(payload);}
+          else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);showToast('Profile link copied.');}
+          else {const field=document.createElement('textarea');field.value=url;field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();document.execCommand('copy');field.remove();showToast('Profile link copied.');}
+        } catch(error) { if(error?.name!=='AbortError')showToast('Sharing is not available in this browser.'); }
+      }
+      function routeFromHash() {
+        const raw=decodeURIComponent(location.hash.slice(1));
+        if(!raw){if($('#profileOverlay').classList.contains('open')){ $('#profileOverlay').classList.remove('open');$('#profileOverlay').setAttribute('aria-hidden','true');document.body.classList.remove('is-locked');state.activeId=null;document.title='Tâm Nhi · A Library of Good People';}return;}
+        if(state.db?.peopleById.has(raw)){openProfile(raw);}
+      }
+      async function fetchDatabase() {
+        let lastError=null;
+        for(const filename of DB_FILES){
+          try{
+            const url=new URL(filename,location.href);url.searchParams.set('_',String(Date.now()));
+            const response=await fetch(url.href,{cache:'no-store',credentials:'same-origin'});
+            if(!response.ok)throw new Error(`${filename}: HTTP ${response.status}`);
+            const bytes=await response.arrayBuffer();
+            if(bytes.byteLength<100)throw new Error(`${filename}: file is unexpectedly small`);
+            return {bytes,filename,hash:hashBytes(new Uint8Array(bytes))};
+          }catch(e){lastError=e;}
+        }
+        throw lastError||new Error('Could not find data.xlsx.');
+      }
+      async function syncDatabase({quiet=false}={}) {
+        try{
+          const result=await fetchDatabase();
+          if(result.hash===state.dataHash)return;
+          const next=buildDatabase(result.bytes);
+          state.db=next;state.dataHash=result.hash;
+          renderAll();
+          if(state.activeId && next.peopleById.has(state.activeId)){renderProfile(next.peopleById.get(state.activeId));}
+          if(location.hash)routeFromHash();
+          if(!quiet)showToast(`Library updated · ${next.people.length.toLocaleString()} profiles`);
+        }catch(error){
+          console.error('Tâm Nhi database:',error);
+          if(!state.db){
+            $('#collectionStatus').textContent='Could not load the spreadsheet';
+            $('#viewContent').innerHTML=emptyState('The library could not open the workbook','Place data.xlsx in the same GitHub Pages folder as this HTML file, then reload. The page can also read database.xlsx as a fallback.');
+          } else if(!quiet) showToast('Could not check for a spreadsheet update.');
+        }
+      }
+      function initTheme() {
+        let theme='light';try{theme=localStorage.getItem('tnTheme')||'light';}catch{}
+        document.documentElement.dataset.theme=theme;
+        $('#themeToggle').innerHTML=theme==='dark'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>';
+      }
+      function toggleTheme() {
+        const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;
+        try{localStorage.setItem('tnTheme',next);}catch{}
+        const meta=$('meta[name="theme-color"]');if(meta)meta.content=next==='dark'?'#202126':'#fff9fb';initTheme();
+      }
+      function bindEvents() {
+        $('#headerSurprise').addEventListener('click',()=>openRandom(state.activeId||''));
+        $('#heroSurprise').addEventListener('click',()=>openRandom(state.activeId||''));
+        $('#exploreButton').addEventListener('click',()=>$('#browse').scrollIntoView({behavior:'smooth'}));
+        $('#themeToggle').addEventListener('click',toggleTheme);
+        document.querySelectorAll('.view-tab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+        $('#searchInput').addEventListener('input',e=>{state.search=e.target.value;state.page=0;state.timelineIndex=0;renderView();});
+        $('#viewContent').addEventListener('click',e=>{
+          const person=e.target.closest('[data-person]');if(person){location.hash=encodeURIComponent(person.dataset.person);return;}
+          const letter=e.target.closest('[data-letter]');if(letter){state.letter=letter.dataset.letter;state.page=0;renderView();return;}
+          const value=e.target.closest('[data-value-tag]');if(value){state.valueTag=value.dataset.valueTag;renderView();return;}
+          if(e.target.closest('#prevPage')){state.page=Math.max(0,state.page-1);renderView();return;}
+          if(e.target.closest('#nextPage')){state.page++;renderView();return;}
+        });
+        $('#viewContent').addEventListener('keydown',e=>{const card=e.target.closest('[data-person]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=encodeURIComponent(card.dataset.person);}});
+        $('#closeProfile').addEventListener('click',closeProfile);
+        $('#mobileBack').addEventListener('click',closeProfile);
+        $('#mobileSurprise').addEventListener('click',()=>openRandom(state.activeId||''));
+        $('#profileOverlay').addEventListener('click',e=>{if(e.target===$('#profileOverlay'))closeProfile();});
+        $('#profileOverlay').addEventListener('click',e=>{if(e.target.closest('#shareProfile')||e.target.closest('#profileShareHero'))shareCurrent();if(e.target.closest('#profileSurprise')||e.target.closest('#profileNext')||e.target.closest('#profileEndSurprise'))openRandom(state.activeId||'');});
+        window.addEventListener('hashchange',routeFromHash);
+        window.addEventListener('scroll',updateProgress,{passive:true});
+        window.addEventListener('focus',()=>syncDatabase({quiet:true}));
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDatabase({quiet:true});});
+        document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#profileOverlay').classList.contains('open'))closeProfile();});
+      }
+      async function init() {
+        initTheme();bindEvents();updateProgress();
+        await syncDatabase({quiet:true});
+        if(state.db&&location.hash)routeFromHash();
+        state.refreshTimer=setInterval(()=>syncDatabase({quiet:true}),60000);
+      }
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+    })();
+  </script>
+</body>
+</html>
